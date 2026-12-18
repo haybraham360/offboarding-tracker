@@ -75,7 +75,8 @@ function renderPayField(employee, name, labelText, control) {
   return field;
 }
 
-function renderFinalPayForm(employee) {
+// `draft` is unsaved typing for this card, if any; it wins over the saved values.
+function renderFinalPayForm(employee, draft) {
   const form = makeElement('form', 'final-pay-form');
   form.dataset.employeeId = employee.id;
   form.noValidate = true;
@@ -84,15 +85,15 @@ function renderFinalPayForm(employee) {
   amount.type = 'text';
   amount.inputMode = 'decimal';
   amount.placeholder = 'e.g. 1,500,000';
-  amount.value = formatAmountForInput(employee.finalPay.amount);
+  amount.value = draft ? draft.amount : formatAmountForInput(employee.finalPay.amount);
 
   const payDate = document.createElement('input');
   payDate.type = 'date';
-  payDate.value = employee.finalPay.payDate;
+  payDate.value = draft ? draft.payDate : employee.finalPay.payDate;
 
   const note = document.createElement('textarea');
   note.rows = 2;
-  note.value = employee.finalPay.managementNote;
+  note.value = draft ? draft.managementNote : employee.finalPay.managementNote;
 
   form.append(
     renderPayField(employee, 'amount', 'Final pay (NGN)', amount),
@@ -134,7 +135,7 @@ function renderNotice(employee) {
   return notice;
 }
 
-function renderFinalPay(employee) {
+function renderFinalPay(employee, draft) {
   const section = makeElement('section', 'final-pay');
   section.append(
     makeElement('h4', '', 'Final pay'),
@@ -142,7 +143,7 @@ function renderFinalPay(employee) {
       ['Amount', formatMoney(employee.finalPay.amount)],
       ['Pay date', formatDate(employee.finalPay.payDate)],
     ]),
-    renderFinalPayForm(employee),
+    renderFinalPayForm(employee, draft),
     renderMarkPaid(employee),
     renderNotice(employee),
   );
@@ -158,13 +159,13 @@ function renderCardActions(employee) {
   return actions;
 }
 
-function renderEmployeeCard(employee) {
+function renderEmployeeCard(employee, draft) {
   const card = makeElement('li', 'card');
   card.append(
     renderCardHeader(employee),
     renderEmployeeDetails(employee),
     renderChecklist(employee),
-    renderFinalPay(employee),
+    renderFinalPay(employee, draft),
     renderCardActions(employee),
   );
   return card;

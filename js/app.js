@@ -5,6 +5,11 @@ const REOPEN_QUESTION = 'This case is closed. Reopen it?';
 let employees = [];
 let editingId = null;
 
+// Unsaved typing in each card's final pay fields, by employee id. Every change redraws all
+// cards from saved data, so without this, ticking a clearance on one card (or typing in the
+// search box) would wipe what HR had typed but not yet saved on another card.
+const payDrafts = new Map();
+
 // A failed save must be visible: HR would otherwise lose work on the next refresh.
 function persist() {
   try {
@@ -16,7 +21,7 @@ function persist() {
 
 function renderAll() {
   const visible = filterEmployees(employees, readFilters());
-  byId('employee-list').replaceChildren(...visible.map(renderEmployeeCard));
+  byId('employee-list').replaceChildren(...visible.map((employee) => renderEmployeeCard(employee, payDrafts.get(employee.id))));
   renderDashboard(employees);
   renderListSummary(visible.length, employees.length);
 }
@@ -106,6 +111,16 @@ function handleClearanceChange(event) {
 
 // ----- Final pay -----
 
+function handleFinalPayInput(event) {
+  const form = event.target.closest('form.final-pay-form');
+  if (!form) return;
+  payDrafts.set(form.dataset.employeeId, {
+    amount: form.elements.amount.value,
+    payDate: form.elements.payDate.value,
+    managementNote: form.elements.managementNote.value,
+  });
+}
+
 function readFinalPayForm(form) {
   return {
     amount: parseAmount(form.elements.amount.value),
@@ -135,9 +150,11 @@ function handleFinalPaySubmit(event) {
   // Only amount and pay date decide Closed; a note-only edit doesn't reopen the case.
   const payDetailsChanged = values.amount !== employee.finalPay.amount || values.payDate !== employee.finalPay.payDate;
   if (payDetailsChanged && !confirmReopenIfClosed(employee)) {
+    payDrafts.delete(employee.id);
     renderAll();
     return;
   }
+  payDrafts.delete(employee.id);
   Object.assign(employee.finalPay, values);
   saveAndRender(employee);
 }
@@ -154,6 +171,7 @@ function deleteEmployee(employee) {
   const name = employee.name || 'this employee';
   if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return;
   employees = employees.filter((candidate) => candidate.id !== employee.id);
+  payDrafts.delete(employee.id);
   if (editingId === employee.id) stopEditing();
   persist();
   renderAll();
@@ -193,6 +211,7 @@ function init() {
 
   const list = byId('employee-list');
   list.addEventListener('change', handleClearanceChange);
+  list.addEventListener('input', handleFinalPayInput);
   list.addEventListener('submit', handleFinalPaySubmit);
   list.addEventListener('click', handleCardAction);
 
