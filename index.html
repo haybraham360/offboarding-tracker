@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Offboarding Tracker</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="page-header">
+    <div class="page">
+      <h1>Offboarding Tracker</h1>
+      <p>Track clearance and final pay for employees who are leaving.</p>
+    </div>
+  </header>
+
+  <main class="page">
+    <p id="app-message" class="banner" role="alert" hidden></p>
+
+    <section class="panel" aria-labelledby="form-title">
+      <h2 id="form-title">Add employee</h2>
+      <form id="employee-form" novalidate>
+        <div class="form-grid">
+          <div class="field">
+            <label for="name">Name</label>
+            <input id="name" type="text" autocomplete="off" aria-describedby="name-error">
+            <p id="name-error" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="department">Department</label>
+            <select id="department" aria-describedby="department-error"></select>
+            <p id="department-error" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="exitType">Exit type</label>
+            <select id="exitType" aria-describedby="exitType-error"></select>
+            <p id="exitType-error" class="field-error"></p>
+          </div>
+          <div class="field">
+            <label for="lastWorkingDay">Last working day</label>
+            <input id="lastWorkingDay" type="date" aria-describedby="lastWorkingDay-error">
+            <p id="lastWorkingDay-error" class="field-error"></p>
+          </div>
+        </div>
+        <button type="submit" class="button-primary">Add employee</button>
+      </form>
+    </section>
+
+    <section aria-labelledby="list-title">
+      <h2 id="list-title">Employees</h2>
+      <p id="empty-message" class="empty-state" hidden>No employees added yet. Use the form above to add the first one.</p>
+      <ul id="employee-list" class="employee-list"></ul>
+    </section>
+  </main>
+
+  <script src="js/config.js"></script>
+  <script src="js/status.js"></script>
+  <script src="js/storage.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
