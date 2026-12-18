@@ -6,7 +6,7 @@ A single-page web app for HR to track employees who are leaving: clearance check
 - Plain HTML + CSS + vanilla JavaScript. No frameworks, no build step, no npm dependencies.
 - Must open by double-clicking `index.html` (file://). So: **classic `<script>` tags, not ES modules**.
 - Data saved in `localStorage`.
-- Unit tests use Node's built-in test runner: `node --test tests/`.
+- Unit tests use Node's built-in test runner: `node --test`.
 
 ## File structure
 ```
@@ -38,4 +38,4 @@ if (typeof module !== 'undefined') module.exports = { /* exports */ };
 - Before a big change, tell me the plan in a few bullets and wait for my OK.
 - After each change, tell me which files changed and how I can check it in the browser.
 - If the spec is unclear, ask me. Don't guess.
-- Run `node --test tests/` after any change to `status.js` or `storage.js`.
+- Run `node --test` after any change to `status.js` or `storage.js`.
