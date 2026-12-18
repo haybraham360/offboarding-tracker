@@ -4,6 +4,17 @@ const dateFormatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 
 const moneyFormatter = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' });
 const amountInputFormatter = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 2 });
 
+// 'Ready for Final Pay' -> 'ready-for-final-pay', used to pick each status's colour class.
+function statusSlug(status) {
+  return status.toLowerCase().replace(/\s+/g, '-');
+}
+
+// Up to two initials for the avatar, e.g. 'Ada Bello' -> 'AB'.
+function initialsOf(name) {
+  const words = name.trim().split(/\s+/).filter(Boolean);
+  return words.slice(0, 2).map((word) => word[0].toUpperCase()).join('') || '?';
+}
+
 function byId(id) {
   return document.getElementById(id);
 }

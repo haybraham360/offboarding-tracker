@@ -2,18 +2,15 @@
 
 const FINAL_PAY_NOTICE = 'Final pay will be paid when salaries are paid, except where stated otherwise by Management.';
 
-function statusClassName(status) {
-  return `badge badge-${status.toLowerCase().replace(/\s+/g, '-')}`;
-}
-
-function renderCardHeader(employee) {
-  const status = computeStatus(employee);
+function renderCardHeader(employee, status) {
   const badges = makeElement('div', 'badges');
-  badges.append(makeElement('span', statusClassName(status), status));
+  badges.append(makeElement('span', `badge badge-${statusSlug(status)}`, status));
   if (isOverdue(employee, todayLocal())) badges.append(makeElement('span', 'badge badge-overdue', 'Overdue'));
 
+  const avatar = makeElement('span', 'avatar', initialsOf(employee.name));
+  avatar.setAttribute('aria-hidden', 'true');
   const header = makeElement('div', 'card-header');
-  header.append(makeElement('h3', 'card-name', employee.name || 'Unnamed employee'), badges);
+  header.append(avatar, makeElement('h3', 'card-name', employee.name || 'Unnamed employee'), badges);
   return header;
 }
 
@@ -57,11 +54,23 @@ function renderClearanceToggle(employee, item) {
   return toggle;
 }
 
+// One segment per clearance, in checklist order, so HR sees WHICH are missing, not just how many.
+function renderProgress(employee) {
+  const progress = makeElement('div', 'progress');
+  const bar = makeElement('div', 'progress-bar');
+  bar.setAttribute('aria-hidden', 'true');
+  CLEARANCE_ITEMS.forEach((item) => {
+    bar.append(makeElement('span', employee.clearances[item.key] ? 'segment segment-done' : 'segment'));
+  });
+  progress.append(makeElement('p', 'progress-text', `${countCleared(employee)} of ${CLEARANCE_ITEMS.length} done`), bar);
+  return progress;
+}
+
 function renderChecklist(employee) {
   const checklist = makeElement('fieldset', 'checklist');
   const grid = makeElement('div', 'checklist-grid');
   CLEARANCE_ITEMS.forEach((item) => grid.append(renderClearanceToggle(employee, item)));
-  checklist.append(makeElement('legend', '', 'Clearance checklist'), grid);
+  checklist.append(makeElement('legend', '', 'Clearance checklist'), renderProgress(employee), grid);
   return checklist;
 }
 
@@ -135,6 +144,17 @@ function renderNotice(employee) {
   return notice;
 }
 
+// Once something is saved, the inputs fold away so the card shows the saved values first.
+// They stay open while nothing is saved yet, or while HR has unsaved typing in them.
+function renderPayEditor(employee, draft) {
+  const { amount, payDate, managementNote } = employee.finalPay;
+  const hasSaved = amount !== null || payDate !== '' || managementNote !== '';
+  const editor = makeElement('details', 'pay-editor');
+  editor.open = !hasSaved || Boolean(draft);
+  editor.append(makeElement('summary', '', hasSaved ? 'Change final pay' : 'Enter final pay'), renderFinalPayForm(employee, draft));
+  return editor;
+}
+
 function renderFinalPay(employee, draft) {
   const section = makeElement('section', 'final-pay');
   section.append(
@@ -143,7 +163,7 @@ function renderFinalPay(employee, draft) {
       ['Amount', formatMoney(employee.finalPay.amount)],
       ['Pay date', formatDate(employee.finalPay.payDate)],
     ]),
-    renderFinalPayForm(employee, draft),
+    renderPayEditor(employee, draft),
     renderMarkPaid(employee),
     renderNotice(employee),
   );
@@ -160,9 +180,10 @@ function renderCardActions(employee) {
 }
 
 function renderEmployeeCard(employee, draft) {
-  const card = makeElement('li', 'card');
+  const status = computeStatus(employee);
+  const card = makeElement('li', `card card-${statusSlug(status)}`);
   card.append(
-    renderCardHeader(employee),
+    renderCardHeader(employee, status),
     renderEmployeeDetails(employee),
     renderChecklist(employee),
     renderFinalPay(employee, draft),

@@ -2,7 +2,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { STATUS } = require('../js/config.js');
 const {
-  computeStatus, isFullyCleared, hasFinalPayDetails, isOverdue, todayLocal, parseAmount, summarize, filterEmployees,
+  computeStatus, isFullyCleared, hasFinalPayDetails, isOverdue, todayLocal, parseAmount, summarize, countByStatus, filterEmployees,
 } = require('../js/status.js');
 
 const ALL_DONE = { handover: true, manager: true, it: true, admin: true, finance: true, hr: true };
@@ -169,4 +169,19 @@ test('filterEmployees: search is a case-insensitive partial name match and combi
   assert.deepStrictEqual(filterEmployees(all, { status: '', department: 'IT', search: 'ada' }), [ada]);
   assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: '', search: 'ada' }), [adamu]);
   assert.deepStrictEqual(filterEmployees(all, { status: '', department: '', search: 'zz' }), []);
+});
+
+test('countByStatus: every status is listed, including those with no employees', () => {
+  const employees = [
+    makeEmployee(),
+    makeEmployee({ clearances: { it: true } }),
+    makeEmployee({ clearances: { hr: true } }),
+    makeEmployee({ clearances: ALL_DONE, finalPay: PAID_IN_FULL }),
+  ];
+  assert.deepStrictEqual(countByStatus(employees), {
+    [STATUS.NOT_STARTED]: 1,
+    [STATUS.IN_PROGRESS]: 2,
+    [STATUS.READY]: 0,
+    [STATUS.CLOSED]: 1,
+  });
 });

@@ -8,41 +8,52 @@
   <link rel="stylesheet" href="css/cards.css">
 </head>
 <body>
-  <header class="page-header">
+  <header class="masthead">
     <div class="page">
-      <h1>Offboarding Tracker</h1>
-      <p>Track clearance and final pay for employees who are leaving.</p>
+      <div class="masthead-top">
+        <div>
+          <h1>Offboarding Tracker</h1>
+          <p class="tagline">Clearance and final pay for employees who are leaving.</p>
+        </div>
+        <p class="today">Today: <strong id="today-date"></strong></p>
+      </div>
+
+      <section aria-labelledby="summary-title">
+        <h2 id="summary-title" class="visually-hidden">Summary</h2>
+        <div class="stats">
+          <div class="stat">
+            <p class="stat-label">Total exits</p>
+            <p id="total-exits" class="stat-value">0</p>
+            <p class="stat-note">Everyone on the list</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label">Fully cleared</p>
+            <p id="fully-cleared" class="stat-value">0</p>
+            <p class="stat-note">All 6 clearances done</p>
+          </div>
+          <div class="stat">
+            <p class="stat-label">Total final pay</p>
+            <p id="total-final-pay" class="stat-value">₦0.00</p>
+            <p class="stat-note">Sum of amounts entered</p>
+          </div>
+        </div>
+      </section>
     </div>
   </header>
 
   <main class="page">
     <p id="app-message" class="banner" role="alert" hidden></p>
 
-    <section class="summary" aria-labelledby="summary-title">
-      <h2 id="summary-title">Summary</h2>
-      <div class="stats">
-        <div class="stat">
-          <p class="stat-label">Total exits</p>
-          <p id="total-exits" class="stat-value">0</p>
-        </div>
-        <div class="stat">
-          <p class="stat-label">Fully cleared</p>
-          <p id="fully-cleared" class="stat-value">0</p>
-        </div>
-        <div class="stat">
-          <p class="stat-label">Total final pay</p>
-          <p id="total-final-pay" class="stat-value">₦0.00</p>
-        </div>
-      </div>
-    </section>
-
     <section class="panel" aria-labelledby="form-title">
-      <h2 id="form-title">Add employee</h2>
+      <div class="panel-heading">
+        <h2 id="form-title">Add employee</h2>
+        <p class="panel-hint">All four fields are required.</p>
+      </div>
       <form id="employee-form" novalidate>
         <div class="form-grid">
           <div class="field">
             <label for="name">Name</label>
-            <input id="name" type="text" autocomplete="off" aria-describedby="name-error">
+            <input id="name" type="text" autocomplete="off" placeholder="e.g. Ada Bello" aria-describedby="name-error">
             <p id="name-error" class="field-error"></p>
           </div>
           <div class="field">
@@ -69,11 +80,17 @@
     </section>
 
     <section aria-labelledby="list-title">
-      <h2 id="list-title">Employees</h2>
+      <div class="list-heading">
+        <h2 id="list-title">Employees</h2>
+        <p id="list-count" class="list-count" aria-live="polite" hidden></p>
+      </div>
+
+      <div id="status-strip" class="status-strip" aria-label="Filter by status"></div>
+
       <div class="filters">
-        <div class="field">
+        <div class="field field-search">
           <label for="search">Search by name</label>
-          <input id="search" type="search" autocomplete="off">
+          <input id="search" type="search" autocomplete="off" placeholder="Type a name">
         </div>
         <div class="field">
           <label for="status-filter">Status</label>
@@ -84,7 +101,7 @@
           <select id="department-filter"></select>
         </div>
       </div>
-      <p id="list-count" class="list-count" aria-live="polite" hidden></p>
+
       <p id="empty-message" class="empty-state" hidden>No employees added yet. Use the form above to add the first one.</p>
       <div id="no-match" class="empty-state" hidden>
         <p>No employees match these filters.</p>

@@ -27,6 +27,8 @@ node --test
   - Unticking a clearance on a Closed case asks before reopening it.
 - **Final pay:** the amount in NGN (commas are fine, negatives are rejected, a blank amount shows as "Not entered"), the pay date and an optional management note. The required payment sentence always shows under it.
 - **Dashboard:** total exits, fully cleared count and total final pay, always for all employees.
+- **Status strip:** a count of employees at each status. Tap one to show only those employees.
+- **Clearance bar:** each card shows a 6-part bar, so HR can see which clearances are still missing.
 - **Filters:** by status and department, plus a name search. They work together.
 - **Edit:** changes only the name, department, exit type and last working day. Clearances and final pay are kept.
 - **Delete:** asks for confirmation first and names the employee.

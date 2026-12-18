@@ -65,6 +65,18 @@ function summarize(employees) {
   };
 }
 
+// How many employees are at each status, for the status strip above the list.
+function countByStatus(employees) {
+  const counts = {};
+  Object.values(statusConfig.STATUS).forEach((status) => {
+    counts[status] = 0;
+  });
+  employees.forEach((employee) => {
+    counts[computeStatus(employee)] += 1;
+  });
+  return counts;
+}
+
 // An empty filter value means "All". Filters combine: an employee must match every one.
 // Search is a case-insensitive partial match on the name.
 function filterEmployees(employees, filters) {
@@ -84,6 +96,7 @@ if (typeof module !== 'undefined') {
     todayLocal,
     parseAmount,
     summarize,
+    countByStatus,
     filterEmployees,
   };
 }

@@ -20,9 +20,11 @@ function persist() {
 }
 
 function renderAll() {
-  const visible = filterEmployees(employees, readFilters());
+  const filters = readFilters();
+  const visible = filterEmployees(employees, filters);
   byId('employee-list').replaceChildren(...visible.map((employee) => renderEmployeeCard(employee, payDrafts.get(employee.id))));
   renderDashboard(employees);
+  renderStatusStrip(employees, filters.status);
   renderListSummary(visible.length, employees.length);
 }
 
@@ -189,6 +191,15 @@ function handleCardAction(event) {
 
 // ----- Filters -----
 
+// Pressing the active status again turns that filter off.
+function handleStatusStripClick(event) {
+  const button = event.target.closest('button[data-status]');
+  if (!button) return;
+  const select = byId('status-filter');
+  select.value = select.value === button.dataset.status ? '' : button.dataset.status;
+  renderAll();
+}
+
 function handleClearFilters() {
   clearFilters();
   renderAll();
@@ -199,6 +210,7 @@ function init() {
   const loaded = loadEmployees();
   employees = loaded.employees;
   if (loaded.warning) showMessage(loaded.warning);
+  byId('today-date').textContent = formatDate(todayLocal());
 
   fillSelect(byId('department'), DEPARTMENTS, 'Choose a department');
   fillSelect(byId('exitType'), EXIT_TYPES, 'Choose an exit type');
@@ -219,6 +231,7 @@ function init() {
   byId('status-filter').addEventListener('change', renderAll);
   byId('department-filter').addEventListener('change', renderAll);
   byId('clear-filters').addEventListener('click', handleClearFilters);
+  byId('status-strip').addEventListener('click', handleStatusStripClick);
   renderAll();
 }
 

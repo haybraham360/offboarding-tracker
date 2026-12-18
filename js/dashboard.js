@@ -27,6 +27,20 @@ function renderDashboard(allEmployees) {
   byId('total-final-pay').textContent = formatMoney(summary.totalFinalPay);
 }
 
+// One button per status with its count. Pressing one filters the list to that status.
+function renderStatusStrip(allEmployees, activeStatus) {
+  const counts = countByStatus(allEmployees);
+  const buttons = Object.values(STATUS).map((status) => {
+    const button = makeElement('button', `strip-item strip-${statusSlug(status)}`);
+    button.type = 'button';
+    button.dataset.status = status;
+    button.setAttribute('aria-pressed', String(status === activeStatus));
+    button.append(makeElement('span', 'strip-count', String(counts[status])), makeElement('span', 'strip-label', status));
+    return button;
+  });
+  byId('status-strip').replaceChildren(...buttons);
+}
+
 function renderListSummary(shownCount, totalCount) {
   const count = byId('list-count');
   count.textContent = `Showing ${shownCount} of ${totalCount} employees`;

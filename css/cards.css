@@ -1,219 +1,169 @@
-/* Employee cards: details, status badges, clearance checklist and final pay. */
+/* Employee cards: header, details, status badges, clearance checklist and final pay. */
 
 .employee-list {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
-  gap: 16px;
+  grid-template-columns: 1fr;
+  gap: 18px;
+  align-items: start;
 }
 
+@media (min-width: 900px) {
+  .employee-list { grid-template-columns: 1fr 1fr; }
+}
+
+/* Each card carries its status colour on the left edge, so the list scans by status. */
 .card {
-  background: var(--panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
+  --accent: var(--grey); --accent-bg: var(--grey-bg); --accent-text: var(--grey-text);
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-left: 6px solid var(--accent);
+  border-radius: var(--radius-lg);
+  padding: 18px;
   min-width: 0;
 }
+.card-in-progress { --accent: var(--amber); --accent-bg: var(--amber-bg); --accent-text: var(--amber-text); }
+.card-ready-for-final-pay { --accent: var(--blue); --accent-bg: var(--blue-bg); --accent-text: var(--blue-text); }
+.card-closed { --accent: var(--green); --accent-bg: var(--green-bg); --accent-text: var(--green-text); }
 
-.card-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
+.card-header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; }
+.avatar {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 44px; height: 44px; border-radius: 50%;
+  background: var(--accent-bg); color: var(--accent-text);
+  font-weight: 700; letter-spacing: 0.02em;
 }
+.card-name { flex: 1 1 140px; font-size: 1.15rem; font-weight: 650; overflow-wrap: anywhere; }
+.badges { display: flex; flex-wrap: wrap; gap: 6px; }
 
-.card-name {
-  font-size: 1.1rem;
-  overflow-wrap: anywhere;
-}
-
-.card-details {
-  margin: 12px 0;
-}
-
-.detail {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
-  border-bottom: 1px solid #eef1f4;
-}
-
-.detail dt {
-  color: var(--muted);
-}
-
-.detail dd {
-  margin: 0;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-/* Status badges: colours fixed by the spec (F3). */
-
+/* Status badges: colours fixed by the spec (F3). The dot keeps them readable in greyscale. */
 .badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border-radius: 999px;
+  font-size: 0.85rem; font-weight: 650; white-space: nowrap;
+  background: var(--badge-bg); color: var(--badge-text);
 }
+.badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--badge-dot); }
+.badge-not-started { --badge-bg: var(--grey-bg); --badge-text: var(--grey-text); --badge-dot: var(--grey); }
+.badge-in-progress { --badge-bg: var(--amber-bg); --badge-text: var(--amber-text); --badge-dot: var(--amber); }
+.badge-ready-for-final-pay { --badge-bg: var(--blue-bg); --badge-text: var(--blue-text); --badge-dot: var(--blue); }
+.badge-closed { --badge-bg: var(--green-bg); --badge-text: var(--green-text); --badge-dot: var(--green); }
+.badge-overdue { --badge-bg: var(--red-bg); --badge-text: var(--red-text); --badge-dot: var(--red); }
 
-.badge-not-started { background: #e5e7eb; color: #374151; }
-.badge-in-progress { background: #fef3c7; color: #92400e; }
-.badge-ready-for-final-pay { background: #dbeafe; color: #1e40af; }
-.badge-closed { background: #dcfce7; color: #166534; }
-
-/* Clearance checklist */
-
-.checklist {
-  border: none;
-  margin: 0;
-  padding: 0;
-}
-
-.checklist legend,
-.final-pay h4 {
-  font-size: 1rem;
-  font-weight: 600;
-  margin-bottom: 8px;
-  padding: 0;
-}
-
-.checklist-grid {
+/* Label above value, in a quiet box: easy to scan on a phone. */
+.card-details {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+  gap: 10px 16px;
+  margin: 16px 0;
+  padding: 12px 14px;
+  background: #f7f8fa;
+  border-radius: var(--radius);
 }
+.detail dt { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+.detail dd { margin: 2px 0 0; font-weight: 600; overflow-wrap: anywhere; font-variant-numeric: tabular-nums; }
 
+/* Clearance checklist with its 6-part progress bar */
+
+.checklist { border: none; margin: 0; padding: 0; min-width: 0; }
+.checklist legend, .final-pay h4 { font-size: 1rem; font-weight: 650; padding: 0; margin-bottom: 8px; }
+
+.progress { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+.progress-text { font-size: 0.85rem; font-weight: 600; color: var(--muted); white-space: nowrap; }
+.progress-bar { flex: 1; display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
+.segment { height: 8px; border-radius: 4px; background: #e3e7ec; }
+.segment-done { background: var(--green); }
+
+.checklist-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid;
-  border-radius: 6px;
+  display: flex; align-items: center; gap: 10px;
+  min-height: 46px; padding: 8px 12px;
+  border: 1px solid; border-radius: var(--radius-sm);
   cursor: pointer;
 }
+.toggle input { width: 20px; height: 20px; margin: 0; flex-shrink: 0; accent-color: #15803d; cursor: pointer; }
+.toggle:focus-within { outline: 3px solid var(--focus); outline-offset: 1px; }
+.toggle-label { font-weight: 650; }
+.toggle-state { margin-left: auto; font-size: 0.8rem; font-weight: 600; }
+.toggle-done { background: var(--green-bg); border-color: #86efac; color: var(--green-text); }
+.toggle-pending { background: #fffbeb; border-color: #fcd34d; color: var(--amber-text); }
+.toggle:hover { filter: brightness(0.98); }
 
-.toggle input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  flex-shrink: 0;
+/* On a phone, two tiles side by side are too narrow for the label and Done/Pending on one
+   line, so the state moves under the label instead of pushing the page sideways. */
+@media (max-width: 480px) {
+  .toggle { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 10px; }
+  .toggle input { grid-row: span 2; }
+  .toggle-state { margin-left: 0; }
 }
-
-.toggle:focus-within {
-  outline: 3px solid var(--focus);
-  outline-offset: 1px;
-}
-
-.toggle-label {
-  font-weight: 600;
-}
-
-.toggle-state {
-  margin-left: auto;
-  font-size: 0.85rem;
-}
-
-.toggle-done { background: #dcfce7; border-color: #86efac; color: #166534; }
-.toggle-pending { background: #fef3c7; border-color: #fcd34d; color: #92400e; }
 
 /* Final pay */
 
-.final-pay {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
-}
+.final-pay { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+.final-pay .card-details { margin-top: 0; }
 
-.final-pay .card-details {
-  margin-top: 0;
+.pay-editor { margin-bottom: 4px; }
+.pay-editor summary {
+  list-style: none;
+  display: inline-flex; align-items: center; min-height: 44px;
+  font-weight: 650; color: var(--ink); cursor: pointer;
 }
+.pay-editor summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; border-radius: 4px; }
+.pay-editor[open] summary { margin-bottom: 6px; }
+.pay-editor summary::-webkit-details-marker { display: none; }
+/* An arrow shows this opens and closes; it turns when open. */
+.pay-editor summary::before { content: "\25B8"; width: 1em; margin-right: 6px; color: var(--muted); }
+.pay-editor[open] summary::before { content: "\25BE"; }
 
-.final-pay-form .field {
-  margin-bottom: 8px;
+.final-pay-form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 0 12px;
 }
+.final-pay-form .field { margin-bottom: 10px; }
+.final-pay-form .field:nth-child(3),
+.final-pay-form .field-error,
+.final-pay-form button { grid-column: 1 / -1; }
+.final-pay-form .field-error { min-height: 0; margin: 0 0 8px; }
+.final-pay-form .field-error:empty { display: none; }
+.final-pay-form button { justify-self: start; }
 
-.final-pay-form .field-error {
-  min-height: 0;
-}
-
-.mark-paid {
-  margin-top: 12px;
-}
-
-.mark-paid .button-primary {
-  width: 100%;
-}
-
-.hint {
-  margin: 6px 0 0;
-  font-size: 0.9rem;
-  color: var(--muted);
-}
+.mark-paid { margin-top: 12px; }
+.mark-paid .button-primary { width: 100%; }
+.hint { margin-top: 6px; font-size: 0.9rem; color: var(--muted); text-align: center; }
 
 .paid-message {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: 6px;
-  background: #dcfce7;
-  color: #166534;
-  font-weight: 600;
+  margin-top: 12px; padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--green-bg); color: var(--green-text);
+  font-weight: 650;
 }
 
+/* The required payment sentence (spec F4): always visible, styled as an official note. */
 .notice {
-  margin-top: 12px;
-  padding: 10px 12px;
-  border-left: 4px solid var(--primary);
-  background: #eff6ff;
-  border-radius: 0 6px 6px 0;
+  margin-top: 14px; padding: 12px 14px;
+  background: #eef3fb;
+  border: 1px solid #c9d8ef;
+  border-radius: var(--radius-sm);
+  color: #23364f;
+  font-size: 0.95rem;
 }
-
-.notice p {
-  margin: 0;
-}
-
 .notice .management-note {
-  margin-top: 8px;
-  white-space: pre-wrap;
-  overflow-wrap: anywhere;
+  margin-top: 8px; padding-top: 8px;
+  border-top: 1px solid #c9d8ef;
+  white-space: pre-wrap; overflow-wrap: anywhere;
 }
 
-/* Overdue badge and card buttons (bonus features). */
-
-.badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-
-.badge-overdue { background: #fee2e2; color: #991b1b; }
+/* Edit and delete */
 
 .card-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--border);
+  display: flex; gap: 8px;
+  margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid var(--line);
 }
+.card-actions button { flex: 1; }
 
-.card-actions button {
-  flex: 1;
-}
-
-.button-danger {
-  color: var(--error);
-  background: var(--panel-bg);
-  border: 1px solid var(--error);
-}
-
-.button-danger:hover {
-  background: #fef2f2;
-}
+.button-danger { color: var(--error); background: var(--panel); border: 1px solid #f1a8a8; }
+.button-danger:hover { background: #fef2f2; }
