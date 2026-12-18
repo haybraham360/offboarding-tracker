@@ -21,6 +21,9 @@ const STATUS = {
 
 const STORAGE_KEY = 'dokitami.offboarding.v1';
 
+// Every date in the app is a local 'YYYY-MM-DD' string.
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+
 if (typeof module !== 'undefined') {
-  module.exports = { DEPARTMENTS, EXIT_TYPES, CLEARANCE_ITEMS, STATUS, STORAGE_KEY };
+  module.exports = { DEPARTMENTS, EXIT_TYPES, CLEARANCE_ITEMS, STATUS, STORAGE_KEY, DATE_PATTERN };
 }

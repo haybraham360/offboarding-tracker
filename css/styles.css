@@ -133,7 +133,8 @@ main h2 {
 /* Buttons */
 
 .button-primary,
-.button-secondary {
+.button-secondary,
+.button-danger {
   min-height: 44px;
   padding: 10px 20px;
   font: inherit;
@@ -169,8 +170,15 @@ main h2 {
   background: #eff6ff;
 }
 
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .button-primary:focus-visible,
-.button-secondary:focus-visible {
+.button-secondary:focus-visible,
+.button-danger:focus-visible {
   outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
@@ -235,11 +243,11 @@ main h2 {
 }
 
 @media (min-width: 640px) {
-  .form-grid,
-  .filters {
+  .form-grid {
     grid-template-columns: 1fr 1fr;
   }
 
+  .filters,
   .stats {
     grid-template-columns: repeat(3, 1fr);
   }

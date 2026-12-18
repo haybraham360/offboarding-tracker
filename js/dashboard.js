@@ -6,10 +6,15 @@ function fillFilterOptions() {
 }
 
 function readFilters() {
-  return { status: byId('status-filter').value, department: byId('department-filter').value };
+  return {
+    search: byId('search').value,
+    status: byId('status-filter').value,
+    department: byId('department-filter').value,
+  };
 }
 
 function clearFilters() {
+  byId('search').value = '';
   byId('status-filter').value = '';
   byId('department-filter').value = '';
 }

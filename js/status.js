@@ -66,10 +66,13 @@ function summarize(employees) {
 }
 
 // An empty filter value means "All". Filters combine: an employee must match every one.
+// Search is a case-insensitive partial match on the name.
 function filterEmployees(employees, filters) {
+  const search = filters.search.trim().toLowerCase();
   return employees.filter((employee) =>
     (filters.status === '' || computeStatus(employee) === filters.status)
-    && (filters.department === '' || employee.department === filters.department));
+    && (filters.department === '' || employee.department === filters.department)
+    && (search === '' || employee.name.toLowerCase().includes(search)));
 }
 
 if (typeof module !== 'undefined') {

@@ -1,9 +1,9 @@
-// App state and every user action. Rendering lives in cards.js and dashboard.js.
+// App state and every user action. Rendering lives in cards.js, dashboard.js and form.js.
 
-const FORM_FIELDS = ['name', 'department', 'exitType', 'lastWorkingDay'];
 const REOPEN_QUESTION = 'This case is closed. Reopen it?';
 
 let employees = [];
+let editingId = null;
 
 // A failed save must be visible: HR would otherwise lose work on the next refresh.
 function persist() {
@@ -39,69 +39,45 @@ function confirmReopenIfClosed(employee) {
   return true;
 }
 
-// ----- Add employee -----
+// ----- Add and edit -----
 
-function readFormValues() {
-  return {
-    name: byId('name').value.trim(),
-    department: byId('department').value,
-    exitType: byId('exitType').value,
-    lastWorkingDay: byId('lastWorkingDay').value,
-  };
+function stopEditing() {
+  editingId = null;
+  resetEmployeeForm();
 }
 
-function validateEmployee(values) {
-  const errors = {};
-  if (values.name === '') errors.name = "Enter the employee's name.";
-  if (!DEPARTMENTS.includes(values.department)) errors.department = 'Choose a department.';
-  if (!EXIT_TYPES.includes(values.exitType)) errors.exitType = 'Choose an exit type.';
-  if (!DATE_PATTERN.test(values.lastWorkingDay)) errors.lastWorkingDay = 'Choose the last working day.';
-  return errors;
+function startEditing(employee) {
+  stopEditing();
+  editingId = employee.id;
+  fillEmployeeForm(employee);
+  setEmployeeFormMode(true);
+  byId('employee-form').scrollIntoView({ block: 'start' });
+  byId('name').focus({ preventScroll: true });
 }
 
-function setFieldError(field, message) {
-  byId(`${field}-error`).textContent = message;
-  byId(field).setAttribute('aria-invalid', message ? 'true' : 'false');
-}
-
-function createEmployee(values) {
-  const now = new Date().toISOString();
-  const clearances = {};
-  CLEARANCE_ITEMS.forEach((item) => {
-    clearances[item.key] = false;
-  });
-  return {
-    id: generateId(),
-    ...values,
-    clearances,
-    finalPay: { amount: null, payDate: '', managementNote: '', paid: false },
-    createdAt: now,
-    updatedAt: now,
-  };
-}
-
-function handleAddEmployee(event) {
+function handleEmployeeFormSubmit(event) {
   event.preventDefault();
-  const values = readFormValues();
-  const errors = validateEmployee(values);
-  FORM_FIELDS.forEach((field) => setFieldError(field, errors[field] || ''));
-
-  const firstInvalid = FORM_FIELDS.find((field) => errors[field]);
+  const values = readEmployeeForm();
+  const firstInvalid = showEmployeeFormErrors(validateEmployee(values));
   if (firstInvalid) {
     byId(firstInvalid).focus();
     return;
   }
 
-  employees.unshift(createEmployee(values));
+  if (editingId) {
+    employees = employees.map((employee) => (employee.id === editingId ? applyEmployeeEdit(employee, values) : employee));
+  } else {
+    employees.unshift(createEmployee(values));
+  }
   persist();
+  stopEditing();
   renderAll();
-  event.target.reset();
   byId('name').focus();
 }
 
 // Clears a field's error as soon as HR starts fixing it.
 function handleFieldInput(event) {
-  if (FORM_FIELDS.includes(event.target.id)) setFieldError(event.target.id, '');
+  if (EMPLOYEE_FORM_FIELDS.includes(event.target.id)) setFieldError(event.target.id, '');
 }
 
 // ----- Clearances -----
@@ -166,14 +142,31 @@ function handleFinalPaySubmit(event) {
   saveAndRender(employee);
 }
 
-function handleMarkPaid(event) {
-  const button = event.target.closest('button[data-action="mark-paid"]');
-  if (!button) return;
-  const employee = findEmployee(button.dataset.employeeId);
-  if (!employee || computeStatus(employee) !== STATUS.READY || !hasFinalPayDetails(employee)) return;
+// ----- Card buttons -----
 
+function markPaid(employee) {
+  if (computeStatus(employee) !== STATUS.READY || !hasFinalPayDetails(employee)) return;
   employee.finalPay.paid = true;
   saveAndRender(employee);
+}
+
+function deleteEmployee(employee) {
+  const name = employee.name || 'this employee';
+  if (!window.confirm(`Delete ${name}? This cannot be undone.`)) return;
+  employees = employees.filter((candidate) => candidate.id !== employee.id);
+  if (editingId === employee.id) stopEditing();
+  persist();
+  renderAll();
+}
+
+const CARD_ACTIONS = { 'mark-paid': markPaid, edit: startEditing, delete: deleteEmployee };
+
+function handleCardAction(event) {
+  const button = event.target.closest('button[data-action]');
+  if (!button) return;
+  const employee = findEmployee(button.dataset.employeeId);
+  const action = CARD_ACTIONS[button.dataset.action];
+  if (employee && action) action(employee);
 }
 
 // ----- Filters -----
@@ -181,7 +174,7 @@ function handleMarkPaid(event) {
 function handleClearFilters() {
   clearFilters();
   renderAll();
-  byId('status-filter').focus();
+  byId('search').focus();
 }
 
 function init() {
@@ -194,14 +187,16 @@ function init() {
   fillFilterOptions();
 
   const form = byId('employee-form');
-  form.addEventListener('submit', handleAddEmployee);
+  form.addEventListener('submit', handleEmployeeFormSubmit);
   form.addEventListener('input', handleFieldInput);
+  byId('cancel-edit').addEventListener('click', stopEditing);
 
   const list = byId('employee-list');
   list.addEventListener('change', handleClearanceChange);
   list.addEventListener('submit', handleFinalPaySubmit);
-  list.addEventListener('click', handleMarkPaid);
+  list.addEventListener('click', handleCardAction);
 
+  byId('search').addEventListener('input', renderAll);
   byId('status-filter').addEventListener('change', renderAll);
   byId('department-filter').addEventListener('change', renderAll);
   byId('clear-filters').addEventListener('click', handleClearFilters);

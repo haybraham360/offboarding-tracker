@@ -1,6 +1,5 @@
 // Small DOM and formatting helpers shared by the card, dashboard and app scripts.
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 const dateFormatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 const moneyFormatter = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN' });
 const amountInputFormatter = new Intl.NumberFormat('en-NG', { maximumFractionDigits: 2 });

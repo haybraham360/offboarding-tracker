@@ -151,9 +151,22 @@ test('filterEmployees: empty filters return everyone; filters combine', () => {
   const inProgressHr = { ...makeEmployee({ clearances: { hr: true } }), department: 'HR' };
   const all = [notStartedIt, inProgressIt, inProgressHr];
 
-  assert.deepStrictEqual(filterEmployees(all, { status: '', department: '' }), all);
-  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: '' }), [inProgressIt, inProgressHr]);
-  assert.deepStrictEqual(filterEmployees(all, { status: '', department: 'IT' }), [notStartedIt, inProgressIt]);
-  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: 'IT' }), [inProgressIt]);
-  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.CLOSED, department: 'IT' }), []);
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: '', search: '' }), all);
+  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: '', search: '' }), [inProgressIt, inProgressHr]);
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: 'IT', search: '' }), [notStartedIt, inProgressIt]);
+  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: 'IT', search: '' }), [inProgressIt]);
+  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.CLOSED, department: 'IT', search: '' }), []);
+});
+
+test('filterEmployees: search is a case-insensitive partial name match and combines with filters', () => {
+  const ada = { ...makeEmployee(), name: 'Ada Bello', department: 'IT' };
+  const adamu = { ...makeEmployee({ clearances: { hr: true } }), name: 'Adamu Musa', department: 'HR' };
+  const chidi = { ...makeEmployee(), name: 'Chidi Eze', department: 'IT' };
+  const all = [ada, adamu, chidi];
+
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: '', search: 'ADA' }), [ada, adamu]);
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: '', search: '  bello ' }), [ada]);
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: 'IT', search: 'ada' }), [ada]);
+  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: '', search: 'ada' }), [adamu]);
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: '', search: 'zz' }), []);
 });

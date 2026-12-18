@@ -8,12 +8,23 @@ function statusClassName(status) {
 
 function renderCardHeader(employee) {
   const status = computeStatus(employee);
+  const badges = makeElement('div', 'badges');
+  badges.append(makeElement('span', statusClassName(status), status));
+  if (isOverdue(employee, todayLocal())) badges.append(makeElement('span', 'badge badge-overdue', 'Overdue'));
+
   const header = makeElement('div', 'card-header');
-  header.append(
-    makeElement('h3', 'card-name', employee.name || 'Unnamed employee'),
-    makeElement('span', statusClassName(status), status),
-  );
+  header.append(makeElement('h3', 'card-name', employee.name || 'Unnamed employee'), badges);
   return header;
+}
+
+// The visible text stays short; the aria-label names the employee for screen readers.
+function makeActionButton(employee, action, text, className) {
+  const button = makeElement('button', className, text);
+  button.type = 'button';
+  button.dataset.action = action;
+  button.dataset.employeeId = employee.id;
+  button.setAttribute('aria-label', `${text} ${employee.name || 'employee'}`);
+  return button;
 }
 
 function renderDetailList(rows) {
@@ -104,10 +115,7 @@ function renderMarkPaid(employee) {
   if (status === STATUS.CLOSED) return makeElement('p', 'paid-message', 'Final pay has been marked as paid. This case is closed.');
 
   const wrapper = makeElement('div', 'mark-paid');
-  const button = makeElement('button', 'button-primary', 'Mark final pay as paid');
-  button.type = 'button';
-  button.dataset.action = 'mark-paid';
-  button.dataset.employeeId = employee.id;
+  const button = makeActionButton(employee, 'mark-paid', 'Mark final pay as paid', 'button-primary');
   const hint = paidHint(employee, status);
   button.disabled = hint !== '';
   wrapper.append(button);
@@ -141,8 +149,23 @@ function renderFinalPay(employee) {
   return section;
 }
 
+function renderCardActions(employee) {
+  const actions = makeElement('div', 'card-actions');
+  actions.append(
+    makeActionButton(employee, 'edit', 'Edit', 'button-secondary'),
+    makeActionButton(employee, 'delete', 'Delete', 'button-danger'),
+  );
+  return actions;
+}
+
 function renderEmployeeCard(employee) {
   const card = makeElement('li', 'card');
-  card.append(renderCardHeader(employee), renderEmployeeDetails(employee), renderChecklist(employee), renderFinalPay(employee));
+  card.append(
+    renderCardHeader(employee),
+    renderEmployeeDetails(employee),
+    renderChecklist(employee),
+    renderFinalPay(employee),
+    renderCardActions(employee),
+  );
   return card;
 }

@@ -185,3 +185,35 @@
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
+
+/* Overdue badge and card buttons (bonus features). */
+
+.badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.badge-overdue { background: #fee2e2; color: #991b1b; }
+
+.card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.card-actions button {
+  flex: 1;
+}
+
+.button-danger {
+  color: var(--error);
+  background: var(--panel-bg);
+  border: 1px solid var(--error);
+}
+
+.button-danger:hover {
+  background: #fef2f2;
+}

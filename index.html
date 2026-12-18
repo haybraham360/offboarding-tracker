@@ -61,13 +61,20 @@
             <p id="lastWorkingDay-error" class="field-error"></p>
           </div>
         </div>
-        <button type="submit" class="button-primary">Add employee</button>
+        <div class="form-actions">
+          <button id="employee-submit" type="submit" class="button-primary">Add employee</button>
+          <button id="cancel-edit" type="button" class="button-secondary" hidden>Cancel</button>
+        </div>
       </form>
     </section>
 
     <section aria-labelledby="list-title">
       <h2 id="list-title">Employees</h2>
       <div class="filters">
+        <div class="field">
+          <label for="search">Search by name</label>
+          <input id="search" type="search" autocomplete="off">
+        </div>
         <div class="field">
           <label for="status-filter">Status</label>
           <select id="status-filter"></select>
@@ -90,7 +97,9 @@
   <script src="js/config.js"></script>
   <script src="js/status.js"></script>
   <script src="js/storage.js"></script>
+  <script src="js/employees.js"></script>
   <script src="js/ui.js"></script>
+  <script src="js/form.js"></script>
   <script src="js/cards.js"></script>
   <script src="js/dashboard.js"></script>
   <script src="js/app.js"></script>
