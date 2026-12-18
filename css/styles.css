@@ -1,3 +1,5 @@
+/* Page layout, form controls, buttons, summary and filters. Card styles are in cards.css. */
+
 :root {
   --text: #1f2933;
   --muted: #52606d;
@@ -5,8 +7,10 @@
   --page-bg: #f5f7fa;
   --panel-bg: #ffffff;
   --input-bg: #fff9db;
+  --input-border: #c9b458;
   --primary: #1d4ed8;
   --primary-dark: #1e3a8a;
+  --focus: #93c5fd;
   --error: #b91c1c;
 }
 
@@ -25,9 +29,7 @@ body {
   background: var(--page-bg);
 }
 
-h1,
-h2,
-h3 {
+h1, h2, h3, h4 {
   line-height: 1.25;
   margin: 0;
 }
@@ -43,6 +45,11 @@ main.page {
   padding-bottom: 48px;
 }
 
+main h2 {
+  font-size: 1.2rem;
+  margin-bottom: 16px;
+}
+
 .page-header {
   background: var(--panel-bg);
   border-bottom: 1px solid var(--border);
@@ -56,11 +63,6 @@ main.page {
 .page-header p {
   margin: 4px 0 0;
   color: var(--muted);
-}
-
-main h2 {
-  font-size: 1.2rem;
-  margin-bottom: 16px;
 }
 
 .panel {
@@ -79,18 +81,12 @@ main h2 {
   margin: 0 0 24px;
 }
 
-/* Form */
+/* Form controls: light yellow so HR can see where to type (spec section 4). */
 
 .form-grid {
   display: grid;
   grid-template-columns: 1fr;
   gap: 4px 16px;
-}
-
-@media (min-width: 640px) {
-  .form-grid {
-    grid-template-columns: 1fr 1fr;
-  }
 }
 
 .field label {
@@ -100,20 +96,26 @@ main h2 {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 44px;
   padding: 8px 12px;
   font: inherit;
   color: var(--text);
   background: var(--input-bg);
-  border: 1px solid #c9b458;
+  border: 1px solid var(--input-border);
   border-radius: 6px;
 }
 
+.field textarea {
+  resize: vertical;
+}
+
 .field input:focus,
-.field select:focus {
-  outline: 3px solid #93c5fd;
+.field select:focus,
+.field textarea:focus {
+  outline: 3px solid var(--focus);
   outline-offset: 1px;
 }
 
@@ -128,28 +130,95 @@ main h2 {
   color: var(--error);
 }
 
-.button-primary {
+/* Buttons */
+
+.button-primary,
+.button-secondary {
   min-height: 44px;
   padding: 10px 20px;
   font: inherit;
   font-weight: 600;
-  color: #ffffff;
-  background: var(--primary);
-  border: none;
   border-radius: 6px;
   cursor: pointer;
 }
 
-.button-primary:hover {
+.button-primary {
+  color: #ffffff;
+  background: var(--primary);
+  border: 1px solid var(--primary);
+}
+
+.button-primary:hover:not(:disabled) {
   background: var(--primary-dark);
 }
 
-.button-primary:focus-visible {
-  outline: 3px solid #93c5fd;
+.button-primary:disabled {
+  color: #4b5563;
+  background: #e5e7eb;
+  border-color: #d1d5db;
+  cursor: not-allowed;
+}
+
+.button-secondary {
+  color: var(--primary);
+  background: var(--panel-bg);
+  border: 1px solid var(--primary);
+}
+
+.button-secondary:hover {
+  background: #eff6ff;
+}
+
+.button-primary:focus-visible,
+.button-secondary:focus-visible {
+  outline: 3px solid var(--focus);
   outline-offset: 2px;
 }
 
-/* Employee list */
+/* Summary cards */
+
+.summary {
+  margin-bottom: 32px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.stat {
+  background: var(--panel-bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.stat-label {
+  margin: 0;
+  color: var(--muted);
+}
+
+.stat-value {
+  margin: 4px 0 0;
+  font-size: 1.5rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Filters and list messages */
+
+.filters {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.list-count {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
 
 .empty-state {
   color: var(--muted);
@@ -157,152 +226,21 @@ main h2 {
   border: 1px dashed var(--border);
   border-radius: 8px;
   padding: 24px;
+  margin: 0 0 16px;
   text-align: center;
 }
 
-.employee-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
-  gap: 16px;
+.empty-state p {
+  margin: 0 0 12px;
 }
 
-.card {
-  background: var(--panel-bg);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 16px;
-  min-width: 0;
-}
+@media (min-width: 640px) {
+  .form-grid,
+  .filters {
+    grid-template-columns: 1fr 1fr;
+  }
 
-.card-header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.card-name {
-  font-size: 1.1rem;
-  overflow-wrap: anywhere;
-}
-
-.card-details {
-  margin: 12px 0;
-}
-
-.detail {
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0;
-  border-bottom: 1px solid #eef1f4;
-}
-
-.detail dt {
-  color: var(--muted);
-}
-
-.detail dd {
-  margin: 0;
-  text-align: right;
-  overflow-wrap: anywhere;
-}
-
-/* Status badges: colours fixed by the spec (F3). */
-
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px;
-  font-size: 0.85rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.badge-not-started {
-  background: #e5e7eb;
-  color: #374151;
-}
-
-.badge-in-progress {
-  background: #fef3c7;
-  color: #92400e;
-}
-
-.badge-ready-for-final-pay {
-  background: #dbeafe;
-  color: #1e40af;
-}
-
-.badge-closed {
-  background: #dcfce7;
-  color: #166534;
-}
-
-/* Clearance checklist */
-
-.checklist {
-  border: none;
-  margin: 0;
-  padding: 0;
-}
-
-.checklist legend {
-  font-weight: 600;
-  margin-bottom: 8px;
-  padding: 0;
-}
-
-.checklist-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.toggle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 6px 10px;
-  border: 1px solid;
-  border-radius: 6px;
-  cursor: pointer;
-}
-
-.toggle input {
-  width: 18px;
-  height: 18px;
-  margin: 0;
-  flex-shrink: 0;
-}
-
-.toggle:focus-within {
-  outline: 3px solid #93c5fd;
-  outline-offset: 1px;
-}
-
-.toggle-label {
-  font-weight: 600;
-}
-
-.toggle-state {
-  margin-left: auto;
-  font-size: 0.85rem;
-}
-
-.toggle-done {
-  background: #dcfce7;
-  border-color: #86efac;
-  color: #166534;
-}
-
-.toggle-pending {
-  background: #fef3c7;
-  border-color: #fcd34d;
-  color: #92400e;
+  .stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
 }

@@ -51,6 +51,36 @@ function parseAmount(text) {
   return Number(cleaned);
 }
 
+// Dashboard totals. Amounts are summed in kobo (whole numbers) so 0.1 + 0.2 style
+// floating-point errors can't creep into the total.
+function summarize(employees) {
+  const totalKobo = employees.reduce((sum, employee) => {
+    const { amount } = employee.finalPay;
+    return typeof amount === 'number' ? sum + Math.round(amount * 100) : sum;
+  }, 0);
+  return {
+    totalExits: employees.length,
+    fullyCleared: employees.filter(isFullyCleared).length,
+    totalFinalPay: totalKobo / 100,
+  };
+}
+
+// An empty filter value means "All". Filters combine: an employee must match every one.
+function filterEmployees(employees, filters) {
+  return employees.filter((employee) =>
+    (filters.status === '' || computeStatus(employee) === filters.status)
+    && (filters.department === '' || employee.department === filters.department));
+}
+
 if (typeof module !== 'undefined') {
-  module.exports = { computeStatus, isFullyCleared, isOverdue, todayLocal, parseAmount };
+  module.exports = {
+    computeStatus,
+    isFullyCleared,
+    hasFinalPayDetails,
+    isOverdue,
+    todayLocal,
+    parseAmount,
+    summarize,
+    filterEmployees,
+  };
 }

@@ -1,25 +1,9 @@
+// App state and every user action. Rendering lives in cards.js and dashboard.js.
+
 const FORM_FIELDS = ['name', 'department', 'exitType', 'lastWorkingDay'];
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const dateFormatter = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+const REOPEN_QUESTION = 'This case is closed. Reopen it?';
 
 let employees = [];
-
-function byId(id) {
-  return document.getElementById(id);
-}
-
-function makeElement(tag, className, text) {
-  const element = document.createElement(tag);
-  if (className) element.className = className;
-  if (text !== undefined) element.textContent = text;
-  return element;
-}
-
-function showMessage(text) {
-  const banner = byId('app-message');
-  banner.textContent = text;
-  banner.hidden = false;
-}
 
 // A failed save must be visible: HR would otherwise lose work on the next refresh.
 function persist() {
@@ -30,16 +14,32 @@ function persist() {
   }
 }
 
-// Builds the date from its parts so the display can't shift a day by timezone.
-function formatDate(isoDate) {
-  if (!DATE_PATTERN.test(isoDate)) return 'Not set';
-  const [year, month, day] = isoDate.split('-').map(Number);
-  return dateFormatter.format(new Date(year, month - 1, day));
+function renderAll() {
+  const visible = filterEmployees(employees, readFilters());
+  byId('employee-list').replaceChildren(...visible.map(renderEmployeeCard));
+  renderDashboard(employees);
+  renderListSummary(visible.length, employees.length);
 }
 
-function fillSelect(select, options, placeholder) {
-  select.append(new Option(placeholder, ''), ...options.map((option) => new Option(option, option)));
+function saveAndRender(employee) {
+  employee.updatedAt = new Date().toISOString();
+  persist();
+  renderAll();
 }
+
+function findEmployee(id) {
+  return employees.find((employee) => employee.id === id);
+}
+
+// Returns true if the change may go ahead. Reopening a closed case un-pays it (spec F3).
+function confirmReopenIfClosed(employee) {
+  if (computeStatus(employee) !== STATUS.CLOSED) return true;
+  if (!window.confirm(REOPEN_QUESTION)) return false;
+  employee.finalPay.paid = false;
+  return true;
+}
+
+// ----- Add employee -----
 
 function readFormValues() {
   return {
@@ -64,10 +64,6 @@ function setFieldError(field, message) {
   byId(field).setAttribute('aria-invalid', message ? 'true' : 'false');
 }
 
-function showFieldErrors(errors) {
-  FORM_FIELDS.forEach((field) => setFieldError(field, errors[field] || ''));
-}
-
 function createEmployee(values) {
   const now = new Date().toISOString();
   const clearances = {};
@@ -88,7 +84,7 @@ function handleAddEmployee(event) {
   event.preventDefault();
   const values = readFormValues();
   const errors = validateEmployee(values);
-  showFieldErrors(errors);
+  FORM_FIELDS.forEach((field) => setFieldError(field, errors[field] || ''));
 
   const firstInvalid = FORM_FIELDS.find((field) => errors[field]);
   if (firstInvalid) {
@@ -98,7 +94,7 @@ function handleAddEmployee(event) {
 
   employees.unshift(createEmployee(values));
   persist();
-  renderEmployeeList();
+  renderAll();
   event.target.reset();
   byId('name').focus();
 }
@@ -108,65 +104,7 @@ function handleFieldInput(event) {
   if (FORM_FIELDS.includes(event.target.id)) setFieldError(event.target.id, '');
 }
 
-function statusClassName(status) {
-  return `badge badge-${status.toLowerCase().replace(/\s+/g, '-')}`;
-}
-
-function renderCardHeader(employee) {
-  const status = computeStatus(employee);
-  const header = makeElement('div', 'card-header');
-  header.append(
-    makeElement('h3', 'card-name', employee.name || 'Unnamed employee'),
-    makeElement('span', statusClassName(status), status),
-  );
-  return header;
-}
-
-function renderDetails(employee) {
-  const details = makeElement('dl', 'card-details');
-  const rows = [
-    ['Department', employee.department || 'Not set'],
-    ['Exit type', employee.exitType || 'Not set'],
-    ['Last working day', formatDate(employee.lastWorkingDay)],
-  ];
-  rows.forEach(([label, value]) => {
-    const row = makeElement('div', 'detail');
-    row.append(makeElement('dt', '', label), makeElement('dd', '', value));
-    details.append(row);
-  });
-  return details;
-}
-
-function renderClearanceToggle(employee, item) {
-  const done = employee.clearances[item.key];
-  const toggle = makeElement('label', done ? 'toggle toggle-done' : 'toggle toggle-pending');
-  const checkbox = document.createElement('input');
-  checkbox.type = 'checkbox';
-  checkbox.checked = done;
-  checkbox.dataset.employeeId = employee.id;
-  checkbox.dataset.clearance = item.key;
-  toggle.append(checkbox, makeElement('span', 'toggle-label', item.label), makeElement('span', 'toggle-state', done ? 'Done' : 'Pending'));
-  return toggle;
-}
-
-function renderChecklist(employee) {
-  const checklist = makeElement('fieldset', 'checklist');
-  const grid = makeElement('div', 'checklist-grid');
-  CLEARANCE_ITEMS.forEach((item) => grid.append(renderClearanceToggle(employee, item)));
-  checklist.append(makeElement('legend', '', 'Clearance checklist'), grid);
-  return checklist;
-}
-
-function renderEmployeeCard(employee) {
-  const card = makeElement('li', 'card');
-  card.append(renderCardHeader(employee), renderDetails(employee), renderChecklist(employee));
-  return card;
-}
-
-function renderEmployeeList() {
-  byId('employee-list').replaceChildren(...employees.map(renderEmployeeCard));
-  byId('empty-message').hidden = employees.length > 0;
-}
+// ----- Clearances -----
 
 // Re-rendering replaces the checkbox, so put keyboard focus back where the user was.
 function refocusClearance(employeeId, clearanceKey) {
@@ -178,14 +116,72 @@ function refocusClearance(employeeId, clearanceKey) {
 function handleClearanceChange(event) {
   const checkbox = event.target;
   if (!checkbox.matches('input[data-clearance]')) return;
-  const employee = employees.find((candidate) => candidate.id === checkbox.dataset.employeeId);
+  const employee = findEmployee(checkbox.dataset.employeeId);
   if (!employee) return;
 
+  if (!checkbox.checked && !confirmReopenIfClosed(employee)) {
+    checkbox.checked = true;
+    return;
+  }
   employee.clearances[checkbox.dataset.clearance] = checkbox.checked;
-  employee.updatedAt = new Date().toISOString();
-  persist();
-  renderEmployeeList();
+  saveAndRender(employee);
   refocusClearance(employee.id, checkbox.dataset.clearance);
+}
+
+// ----- Final pay -----
+
+function readFinalPayForm(form) {
+  return {
+    amount: parseAmount(form.elements.amount.value),
+    payDate: form.elements.payDate.value,
+    managementNote: form.elements.managementNote.value.trim(),
+  };
+}
+
+function validateFinalPay(values) {
+  if (Number.isNaN(values.amount)) return 'Enter the amount as a number of 0 or more, for example 1,500,000.';
+  if (values.payDate !== '' && !DATE_PATTERN.test(values.payDate)) return 'Choose a valid pay date.';
+  return '';
+}
+
+function handleFinalPaySubmit(event) {
+  const form = event.target;
+  if (!form.matches('form.final-pay-form')) return;
+  event.preventDefault();
+  const employee = findEmployee(form.dataset.employeeId);
+  if (!employee) return;
+
+  const values = readFinalPayForm(form);
+  const error = validateFinalPay(values);
+  form.querySelector('.final-pay-error').textContent = error;
+  if (error) return;
+
+  // Only amount and pay date decide Closed; a note-only edit doesn't reopen the case.
+  const payDetailsChanged = values.amount !== employee.finalPay.amount || values.payDate !== employee.finalPay.payDate;
+  if (payDetailsChanged && !confirmReopenIfClosed(employee)) {
+    renderAll();
+    return;
+  }
+  Object.assign(employee.finalPay, values);
+  saveAndRender(employee);
+}
+
+function handleMarkPaid(event) {
+  const button = event.target.closest('button[data-action="mark-paid"]');
+  if (!button) return;
+  const employee = findEmployee(button.dataset.employeeId);
+  if (!employee || computeStatus(employee) !== STATUS.READY || !hasFinalPayDetails(employee)) return;
+
+  employee.finalPay.paid = true;
+  saveAndRender(employee);
+}
+
+// ----- Filters -----
+
+function handleClearFilters() {
+  clearFilters();
+  renderAll();
+  byId('status-filter').focus();
 }
 
 function init() {
@@ -195,12 +191,21 @@ function init() {
 
   fillSelect(byId('department'), DEPARTMENTS, 'Choose a department');
   fillSelect(byId('exitType'), EXIT_TYPES, 'Choose an exit type');
+  fillFilterOptions();
 
   const form = byId('employee-form');
   form.addEventListener('submit', handleAddEmployee);
   form.addEventListener('input', handleFieldInput);
-  byId('employee-list').addEventListener('change', handleClearanceChange);
-  renderEmployeeList();
+
+  const list = byId('employee-list');
+  list.addEventListener('change', handleClearanceChange);
+  list.addEventListener('submit', handleFinalPaySubmit);
+  list.addEventListener('click', handleMarkPaid);
+
+  byId('status-filter').addEventListener('change', renderAll);
+  byId('department-filter').addEventListener('change', renderAll);
+  byId('clear-filters').addEventListener('click', handleClearFilters);
+  renderAll();
 }
 
 init();

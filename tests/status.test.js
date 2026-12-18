@@ -1,7 +1,9 @@
 const test = require('node:test');
 const assert = require('node:assert');
 const { STATUS } = require('../js/config.js');
-const { computeStatus, isFullyCleared, isOverdue, todayLocal, parseAmount } = require('../js/status.js');
+const {
+  computeStatus, isFullyCleared, hasFinalPayDetails, isOverdue, todayLocal, parseAmount, summarize, filterEmployees,
+} = require('../js/status.js');
 
 const ALL_DONE = { handover: true, manager: true, it: true, admin: true, finance: true, hr: true };
 const NONE_DONE = { handover: false, manager: false, it: false, admin: false, finance: false, hr: false };
@@ -115,4 +117,43 @@ test('parseAmount: negative and invalid input are rejected as NaN', () => {
 test('parseAmount: up to 2 decimal places', () => {
   assert.strictEqual(parseAmount('1,500.50'), 1500.5);
   assert.ok(Number.isNaN(parseAmount('1.234')));
+});
+
+test('hasFinalPayDetails: needs both an amount and a pay date', () => {
+  assert.strictEqual(hasFinalPayDetails(makeEmployee({ finalPay: { amount: 0, payDate: '2026-12-31' } })), true);
+  assert.strictEqual(hasFinalPayDetails(makeEmployee({ finalPay: { amount: null, payDate: '2026-12-31' } })), false);
+  assert.strictEqual(hasFinalPayDetails(makeEmployee({ finalPay: { amount: 500, payDate: '' } })), false);
+});
+
+test('summarize: an empty list gives zeros', () => {
+  assert.deepStrictEqual(summarize([]), { totalExits: 0, fullyCleared: 0, totalFinalPay: 0 });
+});
+
+test('summarize: counts exits, fully cleared (Ready + Closed) and sums entered amounts only', () => {
+  const employees = [
+    makeEmployee(),
+    makeEmployee({ clearances: { it: true }, finalPay: { amount: 250000 } }),
+    makeEmployee({ clearances: ALL_DONE, finalPay: { amount: null } }),
+    makeEmployee({ clearances: ALL_DONE, finalPay: { ...PAID_IN_FULL, amount: 1500000 } }),
+    makeEmployee({ clearances: ALL_DONE, finalPay: { amount: 0 } }),
+  ];
+  assert.deepStrictEqual(summarize(employees), { totalExits: 5, fullyCleared: 3, totalFinalPay: 1750000 });
+});
+
+test('summarize: decimal amounts add up exactly', () => {
+  const employees = [makeEmployee({ finalPay: { amount: 0.1 } }), makeEmployee({ finalPay: { amount: 0.2 } })];
+  assert.strictEqual(summarize(employees).totalFinalPay, 0.3);
+});
+
+test('filterEmployees: empty filters return everyone; filters combine', () => {
+  const notStartedIt = { ...makeEmployee(), department: 'IT' };
+  const inProgressIt = { ...makeEmployee({ clearances: { hr: true } }), department: 'IT' };
+  const inProgressHr = { ...makeEmployee({ clearances: { hr: true } }), department: 'HR' };
+  const all = [notStartedIt, inProgressIt, inProgressHr];
+
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: '' }), all);
+  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: '' }), [inProgressIt, inProgressHr]);
+  assert.deepStrictEqual(filterEmployees(all, { status: '', department: 'IT' }), [notStartedIt, inProgressIt]);
+  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.IN_PROGRESS, department: 'IT' }), [inProgressIt]);
+  assert.deepStrictEqual(filterEmployees(all, { status: STATUS.CLOSED, department: 'IT' }), []);
 });
