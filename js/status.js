@@ -1,0 +1,56 @@
+// In the browser, classic scripts share one global scope, so config.js's constants are
+// already visible here. Node needs a require. Reading them through one object avoids
+// redeclaring STATUS etc. as top-level consts, which would throw in the browser.
+const statusConfig = typeof module !== 'undefined'
+  ? require('./config.js')
+  : { CLEARANCE_ITEMS, STATUS };
+
+function countCleared(employee) {
+  return statusConfig.CLEARANCE_ITEMS.filter((item) => employee.clearances[item.key] === true).length;
+}
+
+function isFullyCleared(employee) {
+  return countCleared(employee) === statusConfig.CLEARANCE_ITEMS.length;
+}
+
+// 0 is a valid amount, so "entered" means "is a number", not "is truthy".
+function hasFinalPayDetails(employee) {
+  return typeof employee.finalPay.amount === 'number' && employee.finalPay.payDate !== '';
+}
+
+function computeStatus(employee) {
+  const { STATUS } = statusConfig;
+  if (countCleared(employee) === 0) return STATUS.NOT_STARTED;
+  if (!isFullyCleared(employee)) return STATUS.IN_PROGRESS;
+  if (hasFinalPayDetails(employee) && employee.finalPay.paid === true) return STATUS.CLOSED;
+  return STATUS.READY;
+}
+
+// 'YYYY-MM-DD' strings compare correctly as plain strings, so no Date parsing is needed.
+function isOverdue(employee, today) {
+  if (employee.lastWorkingDay === '') return false;
+  return employee.lastWorkingDay < today && computeStatus(employee) !== statusConfig.STATUS.CLOSED;
+}
+
+function padTwo(number) {
+  return String(number).padStart(2, '0');
+}
+
+// Built from local date parts on purpose: toISOString() gives the UTC date, which is
+// yesterday in Lagos between 00:00 and 01:00. The parameter exists only for tests.
+function todayLocal(date = new Date()) {
+  return `${date.getFullYear()}-${padTwo(date.getMonth() + 1)}-${padTwo(date.getDate())}`;
+}
+
+// Returns null for blank (not entered), NaN for anything invalid or negative,
+// otherwise the number. Up to 2 decimal places (kobo) are allowed.
+function parseAmount(text) {
+  const cleaned = String(text ?? '').trim().replace(/,/g, '');
+  if (cleaned === '') return null;
+  if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return NaN;
+  return Number(cleaned);
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = { computeStatus, isFullyCleared, isOverdue, todayLocal, parseAmount };
+}
