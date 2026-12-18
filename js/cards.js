@@ -144,13 +144,14 @@ function renderNotice(employee) {
   return notice;
 }
 
-// Once something is saved, the inputs fold away so the card shows the saved values first.
-// They stay open while nothing is saved yet, or while HR has unsaved typing in them.
+// The inputs stay folded away unless they're HR's next job: all 6 clearances done and
+// nothing saved yet. They also stay open while HR has unsaved typing in them.
 function renderPayEditor(employee, draft) {
   const { amount, payDate, managementNote } = employee.finalPay;
   const hasSaved = amount !== null || payDate !== '' || managementNote !== '';
+  const isNextStep = !hasSaved && computeStatus(employee) === STATUS.READY;
   const editor = makeElement('details', 'pay-editor');
-  editor.open = !hasSaved || Boolean(draft);
+  editor.open = isNextStep || Boolean(draft);
   editor.append(makeElement('summary', '', hasSaved ? 'Change final pay' : 'Enter final pay'), renderFinalPayForm(employee, draft));
   return editor;
 }
