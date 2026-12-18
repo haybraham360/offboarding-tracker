@@ -9,9 +9,12 @@ function statusSlug(status) {
   return status.toLowerCase().replace(/\s+/g, '-');
 }
 
-// Up to two initials for the avatar, e.g. 'Ada Bello' -> 'AB'.
+// Up to two initials for the avatar, e.g. 'Ada Bello' -> 'AB'. Tag-like text ('<b>') is
+// dropped first, then anything that isn't a letter or digit, in any alphabet, so
+// '<b>Tunde</b> Ojo' gives 'TO'. A name with no letters or digits gives '?'.
 function initialsOf(name) {
-  const words = name.trim().split(/\s+/).filter(Boolean);
+  const cleaned = name.replace(/<[^>]*>/g, ' ').replace(/[^\p{L}\p{N}\s]/gu, '');
+  const words = cleaned.trim().split(/\s+/).filter(Boolean);
   return words.slice(0, 2).map((word) => word[0].toUpperCase()).join('') || '?';
 }
 
